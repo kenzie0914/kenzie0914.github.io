@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Picker</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+    }
+    input, select, button {
+      padding: 8px;
+      margin: 5px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .row input, .row select {
+      flex: 1;
+    }
+    .student {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ccc;
+      padding: 5px 0;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Student Picker</h2>
+
+<div class="row">
+  <input id="classInput" placeholder="Class Name">
+  <button onclick="addClass()">Add</button>
+</div>
+
+<div class="row">
+  <select id="classSelect" onchange="changeClass()">
+    <option value="">Select Class</option>
+  </select>
+  <button onclick="deleteClass()">Delete</button>
+</div>
+
+<div class="row">
+  <input id="studentInput" placeholder="Student Name">
+  <button onclick="addStudent()">Add</button>
+</div>
+
+<button onclick="pickRandom()">Pick Random Student</button>
+
+<h3>Students</h3>
+<div id="studentList"></div>
+
+<script>
+  let classes = {};
+  let selectedClass = null;
+
+  function addClass() {
+    const name = document.getElementById("classInput").value;
+    if (!name) return;
+
+    classes[name] = [];
+    selectedClass = name;
+
+    document.getElementById("classInput").value = "";
+    updateDropdown();
+    renderStudents();
+  }
+
+  function deleteClass() {
+    if (!selectedClass) return;
+
+    delete classes[selectedClass];
+    selectedClass = null;
+
+    updateDropdown();
+    renderStudents();
+  }
+
+  function updateDropdown() {
+    const select = document.getElementById("classSelect");
+    select.innerHTML = '<option value="">Select Class</option>';
+
+    for (let c in classes) {
+      const option = document.createElement("option");
+      option.value = c;
+      option.textContent = c;
+      if (c === selectedClass) option.selected = true;
+      select.appendChild(option);
+    }
+  }
+
+  function changeClass() {
+    selectedClass = document.getElementById("classSelect").value;
+    renderStudents();
+  }
+
+  function addStudent() {
+    const name = document.getElementById("studentInput").value;
+    if (!name || !selectedClass) return;
+
+    classes[selectedClass].push({ name, present: false });
+    document.getElementById("studentInput").value = "";
+
+    renderStudents();
+  }
+
+  function renderStudents() {
+    const list = document.getElementById("studentList");
+    list.innerHTML = "";
+
+    if (!selectedClass) return;
+
+    classes[selectedClass].forEach((student, index) => {
+      const div = document.createElement("div");
+      div.className = "student";
+
+      div.innerHTML = `
+        <button onclick="deleteStudent(${index})">❌</button>
+        <span>${student.name}</span>
+        <input type="checkbox" ${student.present ? "checked" : ""}
+          onchange="toggleAttendance(${index})">
+      `;
+
+      list.appendChild(div);
+    });
+  }
+
+  function deleteStudent(index) {
+    classes[selectedClass].splice(index, 1);
+    renderStudents();
+  }
+
+  function toggleAttendance(index) {
+    classes[selectedClass][index].present =
+      !classes[selectedClass][index].present;
+  }
+
+  function pickRandom() {
+    if (!selectedClass || classes[selectedClass].length === 0) return;
+
+    const students = classes[selectedClass];
+    const random = Math.floor(Math.random() * students.length);
+
+    alert("Selected Student: " + students[random].name);
+  }
+</script>
+
+</body>
+</html>
